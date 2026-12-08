@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block title %}Login — Neuro AI{% endblock %}
+
+{% block body %}
+<!--
+  Neuro Auth Service v2.3.1
+  FastAPI backend: /api/v1/auth
+  TODO: remove debug mode before next deployment sprint (m.chen @ 2026-04-28)
+  TODO: rotate service account key in .env — still using dev key (m.chen @ 2026-04-28)
+-->
+
+<div class="glow-orb" style="width:500px;height:500px;background:rgba(6,192,216,0.07);top:-15%;left:-10%;"></div>
+<div class="glow-orb" style="width:400px;height:400px;background:rgba(155,89,255,0.06);bottom:-10%;right:-5%;"></div>
+
+<div class="bg-grid" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;z-index:1;">
+
+  <!-- Top bar -->
+  <div style="position:absolute;top:0;left:0;right:0;padding:20px 32px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img src="/static/images/logo.png" alt="Neuro" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;" />
+      <span style="font-size:15px;font-weight:600;color:#fff;letter-spacing:-0.02em;">Neuro</span>
+      <span style="font-size:13px;font-weight:300;color:var(--c-faint);">AI Platform</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="pulse" style="width:6px;height:6px;border-radius:50%;background:var(--c-success);display:inline-block;flex-shrink:0;"></span>
+      <span style="font-size:12px;color:var(--c-muted);">All systems operational</span>
+    </div>
+  </div>
+
+  <!-- Auth card -->
+  <div style="width:100%;max-width:390px;">
+
+    <!-- Logo + heading -->
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="display:flex;justify-content:center;margin-bottom:20px;">
+        <img src="/static/images/logo.png" class="logo-img-lg" alt="Neuro logo" style="object-fit:contain;filter:drop-shadow(0 0 24px rgba(6,192,216,0.3));" />
+      </div>
+      <h1 style="font-size:24px;font-weight:700;color:#fff;letter-spacing:-0.03em;">Login to Neuro</h1>
+      <p style="font-size:14px;color:var(--c-muted);margin-top:6px;">AI Training Infrastructure — Internal access only</p>
+    </div>
+
+    <div class="card" style="padding:28px;position:relative;">
+      <div class="accent-line"></div>
+
+      <!-- Login form -->
+      <form id="local-form" onsubmit="doLocalLogin(event)" autocomplete="on">
+
+        <div style="margin-bottom:16px;">
+          <label for="local-email" style="display:block;font-size:12px;font-weight:500;color:var(--c-muted);margin-bottom:6px;">Work email</label>
+          <input id="local-email" type="text" inputmode="email" name="email" autocomplete="email" placeholder="you@neuro.ai" class="field">
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label for="local-password" style="font-size:12px;font-weight:500;color:var(--c-muted);">Password</label>
+            <a href="#" id="forgot-link" style="font-size:12px;color:var(--c-accent-cyan);transition:opacity 0.15s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Forgot password?</a>
+          </div>
+          <div style="position:relative;">
+            <input id="local-password" type="password" name="password" autocomplete="current-password" placeholder="••••••••" class="field" style="padding-right:44px;">
+            <button type="button" onclick="togglePw()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--c-faint);transition:color 0.15s;" onmouseover="this.style.color='var(--c-muted)'" onmouseout="this.style.color='var(--c-faint)'">
+              <svg id="pw-eye" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error states -->
+        <div id="login-error" class="hidden" style="display:none;align-items:flex-start;gap:8px;padding:12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:12px;color:#FCA5A5;margin-bottom:16px;">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;margin-top:1px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="login-error-text">Invalid email or password.</span>
+        </div>
+        <div id="login-lockout" class="hidden" style="display:none;align-items:flex-start;gap:8px;padding:12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;font-size:12px;color:#FCD34D;margin-bottom:16px;">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;margin-top:1px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          <span id="login-lockout-text">Account temporarily locked. Contact <span class="mono" style="color:#FEF08A;">#ai-infra</span> on Slack or reset via SSO.</span>
+        </div>
+
+        <button id="login-btn" type="submit" class="btn-gradient" style="width:100%;padding:11px;font-size:14px;font-weight:600;">
+          <span id="login-btn-text">Login</span>
+          <svg id="login-spinner" class="spin hidden" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" stroke-opacity="0.25"/>
+            <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+        </button>
+
+      </form>
+
+      <!-- Divider -->
+      <div style="display:flex;align-items:center;gap:12px;margin:20px 0;">
+        <div style="flex:1;height:1px;background:var(--c-border);"></div>
+        <span style="font-size:12px;color:var(--c-faint);user-select:none;">or</span>
+        <div style="flex:1;height:1px;background:var(--c-border);"></div>
+      </div>
+
+      <!-- SSO -->
+      <button id="sso-btn" type="button" onclick="trySso()" style="width:100%;display:flex;align-items:center;gap:12px;background:var(--c-elevated);border:1px solid var(--c-border);border-radius:11px;padding:12px 16px;font-size:14px;font-weight:500;color:#E2E8F0;transition:all 0.15s;cursor:pointer;" onmouseover="this.style.borderColor='var(--c-border-hi)';this.style.background='var(--c-overlay)';" onmouseout="this.style.borderColor='var(--c-border)';this.style.background='var(--c-elevated)';">
+        <svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0;">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        <span style="flex:1;text-align:left;">Continue with Google Workspace</span>
+        <svg id="sso-spinner" class="spin hidden" width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" stroke-opacity="0.25"/>
+          <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+        <svg id="sso-arrow" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:var(--c-faint);flex-shrink:0;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+      <!-- SSO error -->
+      <div id="sso-error" class="hidden" style="display:none;align-items:flex-start;gap:8px;padding:10px 12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:12px;color:#FCA5A5;margin-top:12px;">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;margin-top:1px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Identity provider unavailable. Contact <span class="mono" style="color:#FECACA;">#ai-infra</span> on Slack.</span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p style="text-align:center;font-size:11px;color:var(--c-faint);margin-top:20px;" class="mono">
+      Neuro v2.3.1 &middot; build 20260428 &middot; Internal use only
+    </p>
+  </div>
+</div>
+
+<!-- Forgot password modal -->
+<div id="forgot-modal" class="modal-overlay hidden" style="display:none;">
+  <div class="modal-backdrop" onclick="closeForgotModal()"></div>
+  <div class="modal-panel" style="max-width:360px;">
+    <div class="card" style="padding:24px;position:relative;">
+      <div class="accent-line"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h3 style="font-size:15px;font-weight:600;color:#fff;">Reset password</h3>
+        <button onclick="closeForgotModal()" style="color:var(--c-faint);transition:color 0.15s;" onmouseover="this.style.color='var(--c-muted)'" onmouseout="this.style.color='var(--c-faint)'">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p style="font-size:13px;color:var(--c-muted);margin-bottom:16px;line-height:1.55;">Enter your work email and we'll send a reset link.</p>
+      <div id="forgot-form-wrap">
+        <input id="forgot-email" type="text" inputmode="email" placeholder="you@neuro.ai" class="field" style="margin-bottom:12px;">
+        <button id="forgot-submit-btn" onclick="submitForgotPassword()" class="btn-gradient" style="width:100%;padding:10px;font-size:14px;font-weight:600;">
+          <span id="forgot-btn-text">Send reset link</span>
+          <svg id="forgot-spinner" class="spin hidden" width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" stroke-opacity="0.25"/><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+        </button>
+      </div>
+      <div id="forgot-success" class="hidden" style="display:none;align-items:flex-start;gap:8px;padding:12px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;font-size:12px;color:#86EFAC;">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>If this address matches an account, you'll receive an email shortly.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let failCount = 0;
+  const _pageLoadTs = Date.now();
+  let _firstFocusTs = null;
+  (function() {
+    const emailField = document.getElementById('local-email');
+    if (emailField) {
+      emailField.addEventListener('focus', function() {
+        if (_firstFocusTs !== null) return;
+        _firstFocusTs = Date.now();
+        const dwellMs = _firstFocusTs - _pageLoadTs;
+        fetch('/api/v1/telemetry', {method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({type:'field_interaction', field:'email', page:'login', dwell_ms: dwellMs, ts: _firstFocusTs})
+        }).catch(function(){});
+      }, {once: true});
+    }
+  })();
+
+  function togglePw() {
+    const f = document.getElementById('local-password');
+    const eye = document.getElementById('pw-eye');
+    if (f.type === 'password') {
+      f.type = 'text';
+      eye.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+    } else {
+      f.type = 'password';
+      eye.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+    }
+  }
+
+  async function trySso() {
+    const btn = document.getElementById('sso-btn');
+    const sp = document.getElementById('sso-spinner');
+    const ar = document.getElementById('sso-arrow');
+    btn.disabled = true; sp.classList.remove('hidden'); sp.style.display='inline-block'; ar.classList.add('hidden');
+    try { await fetch('/api/v1/auth/sso/initiate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({provider:'google'}) }); } catch(_) {}
+    sp.classList.add('hidden'); sp.style.display='none'; ar.classList.remove('hidden'); btn.disabled = false;
+    const errEl = document.getElementById('sso-error');
+    errEl.classList.remove('hidden'); errEl.style.display='flex';
+  }
+
+  document.getElementById('forgot-link').addEventListener('click', function(e) {
+    e.preventDefault(); openForgotModal();
+  });
+
+  function openForgotModal() {
+    const m = document.getElementById('forgot-modal');
+    m.classList.remove('hidden'); m.style.display='flex';
+    document.getElementById('forgot-form-wrap').style.display='block';
+    document.getElementById('forgot-success').style.display='none';
+    document.getElementById('forgot-success').classList.add('hidden');
+    document.getElementById('forgot-email').value = document.getElementById('local-email').value || '';
+    setTimeout(() => document.getElementById('forgot-email').focus(), 80);
+  }
+  function closeForgotModal() {
+    const m = document.getElementById('forgot-modal');
+    m.classList.add('hidden'); m.style.display='none';
+  }
+  async function submitForgotPassword() {
+    const btn = document.getElementById('forgot-submit-btn');
+    const text = document.getElementById('forgot-btn-text');
+    const sp = document.getElementById('forgot-spinner');
+    btn.disabled = true; text.classList.add('hidden'); sp.classList.remove('hidden'); sp.style.display='inline-block';
+    await fetch('/auth/forgot-password', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ email: document.getElementById('forgot-email').value })
+    }).catch(() => {});
+    setTimeout(() => {
+      document.getElementById('forgot-form-wrap').style.display='none';
+      const s = document.getElementById('forgot-success');
+      s.classList.remove('hidden'); s.style.display='flex';
+    }, 400 + Math.random() * 300);
+  }
+
+  async function doLocalLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('local-email').value.trim();
+    const password = document.getElementById('local-password').value;
+    const errEl = document.getElementById('login-error');
+    const errText = document.getElementById('login-error-text');
+    const lockEl = document.getElementById('login-lockout');
+    const sp = document.getElementById('login-spinner');
+    const btnText = document.getElementById('login-btn-text');
+    const btn = document.getElementById('login-btn');
+
+    errEl.classList.add('hidden'); errEl.style.display='none';
+    lockEl.classList.add('hidden'); lockEl.style.display='none';
+    sp.classList.remove('hidden'); sp.style.display='inline-block';
+    btnText.textContent = 'Signing in…'; btn.disabled = true;
+
+    try {
+      const resp = await fetch('/api/v1/auth', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email, password })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        btnText.textContent = 'Redirecting…';
+        window.location.href = data.redirect || '/dashboard';
+        return;
+      }
+    } catch(_) {}
+
+    sp.classList.add('hidden'); sp.style.display='none';
+    btnText.textContent = 'Login'; btn.disabled = false;
+    failCount++;
+    if (failCount >= 3) {
+      const lockText = document.getElementById('login-lockout-text');
+      if (lockText && email) {
+        lockText.innerHTML = 'Account <span class="mono" style="color:#FEF08A;">' + email + '</span> temporarily locked — too many attempts. Reset via SSO.';
+      }
+      lockEl.classList.remove('hidden'); lockEl.style.display='flex';
+    } else {
+      errText.textContent = 'Invalid email or password.';
+      errEl.classList.remove('hidden'); errEl.style.display='flex';
+      const pw = document.getElementById('local-password');
+      pw.style.animation='none'; pw.offsetHeight; pw.style.animation='shake 0.3s ease';
+    }
+  }
+</script>
+<style>
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+  }
+</style>
+<script src="/static/js/metrics.js"></script>
+
+<script>
+window.addEventListener('pageshow', function(e) {
+  if (e.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    var btn = document.getElementById('login-btn');
+    var btnText = document.getElementById('login-btn-text');
+    var sp = document.getElementById('login-spinner');
+    if (btn) btn.disabled = false;
+    if (btnText) btnText.textContent = 'Login';
+    if (sp) { sp.classList.add('hidden'); sp.style.display = 'none'; }
+  }
+});
+</script>
+{% endblock %}

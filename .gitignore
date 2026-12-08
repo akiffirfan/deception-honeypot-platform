@@ -1,0 +1,94 @@
+# =============================================================================
+# Honeypot Project — .gitignore
+# Only the deploy/ directory belongs in GitHub.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Sensitive planning docs — contain VPS IP, SSH port, full deception playbook
+# -----------------------------------------------------------------------------
+CLAUDE.md
+GEMINI.md
+honeypot-project-plans.md
+feedback.md
+mentor-spec.md
+aisardashboard.md
+patch_plan.py
+
+# -----------------------------------------------------------------------------
+# Secrets — never commit real .env files
+# -----------------------------------------------------------------------------
+.env
+**/.env
+!**/.env.example
+
+# -----------------------------------------------------------------------------
+# MaxMind GeoIP databases — binary, 78 MB total, license restricts redistribution
+# Populate the geoip-data Docker volume manually per Module 5 prerequisites.
+# -----------------------------------------------------------------------------
+*.mmdb
+
+# -----------------------------------------------------------------------------
+# HoneyDash — separate upstream repo with its own git history
+# Clone independently: git clone https://github.com/aisarmika/HoneyDash.git
+# -----------------------------------------------------------------------------
+HoneyDash/
+
+# -----------------------------------------------------------------------------
+# Claude Code internal state — agent memory, session data, tool settings
+# -----------------------------------------------------------------------------
+.claude/
+
+# -----------------------------------------------------------------------------
+# OS / editor noise
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# -----------------------------------------------------------------------------
+# Python cache — generated at runtime, not source
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# -----------------------------------------------------------------------------
+# Generated / scratch files
+# -----------------------------------------------------------------------------
+gemini-solution.md
+
+# -----------------------------------------------------------------------------
+# Windows WSL Zone.Identifier metadata files
+# -----------------------------------------------------------------------------
+*:Zone.Identifier
+
+# -----------------------------------------------------------------------------
+# Staging / test sandboxes — not canonical source
+# -----------------------------------------------------------------------------
+module-6-honeypot-api-test/
+
+# -----------------------------------------------------------------------------
+# Lovable platform metadata — not part of the project
+# -----------------------------------------------------------------------------
+**/.lovable/
+Slapdash-web/src/lib/lovable-error-reporting.ts
+
+# -----------------------------------------------------------------------------
+# Session planning docs — scratch files, never commit
+# -----------------------------------------------------------------------------
+slapdash-backend.md
+slapdash-web.md
+slapdash-feedback.md
+slapdash-*.md
+Lastminite-*.md
+tools-detection.md
+tools-detection-feedback.md
+frontend-latest/
+Dashboard-Limitation.md
+improvement-fix.md
+neuro-attack-verify.sh
+new-problem/
+session-7-plan.md

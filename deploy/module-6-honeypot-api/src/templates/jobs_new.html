@@ -1,0 +1,561 @@
+{% extends "base.html" %}
+
+{% block title %}New Training Job — Neuro{% endblock %}
+
+{% block body %}
+<!--
+  Neuro Job Launcher v2.1.0
+  Scheduling backend: /api/v1/training/jobs (POST)
+  GPU quota: 8 × A100-80GB (neuro-train-01 cluster)
+  TODO: validate startup-script field on server side — currently passed to init container as-is (priya.nair @ 2026-03-14)
+-->
+<div class="flex h-screen bg-canvas overflow-hidden">
+
+  <!-- ================================================================
+       SIDEBAR
+  ================================================================ -->
+  <aside class="w-[220px] flex-shrink-0 bg-surface border-r border-border flex flex-col select-none">
+
+    <div class="px-4 py-4 border-b border-border">
+      <div class="flex items-center gap-2.5">
+        <img src="/static/images/logo.png" alt="Neuro" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;" />
+        <div>
+          <span class="text-white font-semibold text-sm tracking-tight">neuro</span>
+          <span class="ml-1.5 text-[10px] font-mono text-faint bg-elevated border border-border px-1.5 py-0.5 rounded">v2.3</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto">
+      <p class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-faint">Training</p>
+
+      <a href="/dashboard" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 13a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z"/>
+        </svg>
+        Overview
+      </a>
+
+      <a href="/runs" class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-accent-muted text-white text-sm font-medium">
+        <svg class="w-4 h-4 text-indigo-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        Runs
+        <span class="ml-auto text-[10px] font-mono bg-success/15 text-success px-1.5 py-0.5 rounded-full">2</span>
+      </a>
+
+      <a href="/models" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+        </svg>
+        Models
+      </a>
+
+      <a href="/datasets" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+        </svg>
+        Datasets
+      </a>
+
+      <a href="/dashboard?tab=pipelines" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        Pipelines
+      </a>
+
+      <div class="border-t border-border my-2 mx-1"></div>
+      <p class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-faint">Storage</p>
+
+      <a href="/artifacts" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+        </svg>
+        Artifacts
+      </a>
+
+      <div class="border-t border-border my-2 mx-1"></div>
+      <p class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-faint">System</p>
+
+      <a href="/notifications" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        Notifications
+      </a>
+
+      <a href="/settings/security" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+        Security
+      </a>
+
+      <a href="/status" class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-elevated text-muted hover:text-gray-200 text-sm transition-colors">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        Status
+      </a>
+    </nav>
+
+    <div class="p-3 border-t border-border relative">
+      <button onclick="toggleUserPopup(event)" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-elevated transition-colors text-left">
+        <div class="w-7 h-7 rounded-lg bg-indigo-500/30 border border-indigo-500/40 flex items-center justify-center text-xs font-bold text-indigo-300 flex-shrink-0">MC</div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold text-gray-200 truncate">Ming Chen</p>
+          <p class="text-[10px] text-faint truncate">m.chen@neuro.ai</p>
+        </div>
+        <svg class="w-3.5 h-3.5 text-faint flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/>
+        </svg>
+      </button>
+
+      <div id="user-popup" class="dropdown-panel hidden" style="display:none;bottom:68px;left:8px;right:8px;position:absolute;z-index:50;min-width:200px;background:var(--c-surface);border:1px solid var(--c-border-hi);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.6);padding:6px;">
+        <div style="padding:8px 12px 6px;">
+          <p style="font-size:12px;font-weight:600;color:#E2E8F0;">Ming Chen</p>
+          <p style="font-size:10px;color:var(--c-faint);" class="mono">ML Lead</p>
+          <p style="font-size:10px;color:var(--c-faint);margin-top:2px;">Last active: just now</p>
+        </div>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/admin" class="dropdown-item" onclick="event.stopPropagation()">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Organisation Settings
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/settings/api-keys" class="dropdown-item" onclick="event.stopPropagation()">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          API Keys
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/settings/security" class="dropdown-item" onclick="event.stopPropagation()">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Security
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/settings/profile" class="dropdown-item" onclick="event.stopPropagation()">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Profile
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/auth/logout" class="dropdown-item" style="color:#FCA5A5;" onclick="event.stopPropagation()">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Sign out
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================================================================
+       MAIN CONTENT
+  ================================================================ -->
+  <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+
+    <!-- Top bar -->
+    <header class="bg-surface border-b border-border px-6 py-3.5 flex items-center justify-between flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <a href="/runs" class="text-faint hover:text-muted transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </a>
+        <div>
+          <h2 class="text-sm font-semibold text-white">New Training Job</h2>
+          <p class="text-[11px] text-faint font-mono">cluster: neuro-train-01 &middot; 8 × A100-80GB available</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 bg-elevated border border-border rounded-lg px-3 py-1.5 text-xs">
+        <span class="w-1.5 h-1.5 rounded-full bg-success pulse flex-shrink-0"></span>
+        <span class="text-muted">GPU Cluster</span>
+        <span class="font-semibold text-success">7/8 nodes</span>
+      </div>
+    </header>
+
+    <!-- Form content -->
+    <main class="flex-1 overflow-y-auto p-6">
+      <div class="max-w-5xl mx-auto">
+
+        <form method="POST" action="/jobs/new" class="space-y-5" id="job-form">
+
+          <!-- Row 1: Job name + Base model -->
+          <div class="grid grid-cols-3 gap-4">
+
+            <div class="col-span-2 bg-surface border border-border rounded-xl p-5 shadow-card">
+              <h3 class="text-sm font-semibold text-white mb-4">Job Configuration</h3>
+              <div class="space-y-4">
+
+                <div>
+                  <label for="job-name" class="block text-xs font-medium text-muted mb-1.5">Job Name</label>
+                  <input
+                    id="job-name"
+                    name="job_name"
+                    type="text"
+                    placeholder="e.g. llama3-sft-run-048"
+                    class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 placeholder-faint transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono"
+                  >
+                  <p class="mt-1 text-[11px] text-faint">Alphanumeric, hyphens allowed. Must be unique within workspace.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                  <div>
+                    <label for="base-model" class="block text-xs font-medium text-muted mb-1.5">Base Model</label>
+                    <select
+                      id="base-model"
+                      name="base_model"
+                      class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                      <option value="llama3-8b">llama3-8b</option>
+                      <option value="llama3-rlhf">llama3-rlhf</option>
+                      <option value="mistral-7b">mistral-7b</option>
+                      <option value="phi-3-mini">phi-3-mini</option>
+                      <option value="gpt4-cls">gpt4-cls</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="dataset" class="block text-xs font-medium text-muted mb-1.5">Dataset</label>
+                    <select
+                      id="dataset"
+                      name="dataset"
+                      class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                      <option value="neuro-internal-corpus-v4">neuro-internal-corpus-v4</option>
+                      <option value="rlhf-preference-pairs-v2">rlhf-preference-pairs-v2</option>
+                      <option value="code-instruct-12b">code-instruct-12b</option>
+                      <option value="safety-alignment-v1">safety-alignment-v1</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="gpu-count" class="block text-xs font-medium text-muted mb-1.5">GPU Count</label>
+                    <select
+                      id="gpu-count"
+                      name="gpu_count"
+                      class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                      <option value="1">1 × A100</option>
+                      <option value="2">2 × A100</option>
+                      <option value="4" selected>4 × A100</option>
+                      <option value="8">8 × A100</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                  <div>
+                    <label for="max-steps" class="block text-xs font-medium text-muted mb-1.5">Max Steps</label>
+                    <input
+                      id="max-steps"
+                      name="max_steps"
+                      type="number"
+                      value="5000"
+                      min="100"
+                      max="500000"
+                      class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 placeholder-faint transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono"
+                    >
+                  </div>
+
+                  <div>
+                    <label for="learning-rate" class="block text-xs font-medium text-muted mb-1.5">Learning Rate</label>
+                    <input
+                      id="learning-rate"
+                      name="learning_rate"
+                      type="text"
+                      value="2e-5"
+                      placeholder="2e-5"
+                      class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 placeholder-faint transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono"
+                    >
+                  </div>
+
+                  <div>
+                    <label for="output-dir" class="block text-xs font-medium text-muted mb-1.5">Output Path</label>
+                    <input
+                      id="output-dir"
+                      name="output_dir"
+                      type="text"
+                      placeholder="s3://neuro-ml-artifacts/"
+                      class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 placeholder-faint transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono"
+                    >
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Resource estimate sidebar -->
+            <div class="bg-surface border border-border rounded-xl p-5 shadow-card flex flex-col gap-4">
+              <h3 class="text-sm font-semibold text-white">Estimated Resources</h3>
+
+              <div class="space-y-3 text-xs">
+                <div class="flex justify-between items-center">
+                  <span class="text-muted">GPU Memory</span>
+                  <span class="text-gray-200 font-mono font-medium">4 × 80 GB</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-muted">Est. Duration</span>
+                  <span class="text-gray-200 font-mono font-medium">~18 h</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-muted">Queue Position</span>
+                  <span class="text-success font-mono font-medium">#1</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-muted">Quota Used</span>
+                  <span class="text-gray-200 font-mono font-medium">4 / 8 GPUs</span>
+                </div>
+              </div>
+
+              <div class="mt-auto p-3 bg-elevated rounded-xl border border-border text-[11px] text-muted leading-relaxed">
+                Job will start immediately. Logs stream to <span class="font-mono text-gray-300">/jobs/&lt;run-id&gt;/logs</span> once provisioned.
+              </div>
+
+              <div class="p-3 bg-elevated rounded-xl border border-border text-[11px] text-muted leading-relaxed space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="text-muted">SSH Access</span>
+                  <span class="font-mono text-gray-300">neuro-svc@neuro-train-01.internal</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-muted">Node IP</span>
+                  <span class="font-mono text-gray-300">10.31.4.22</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-muted">Key</span>
+                  <span class="font-mono text-gray-300">~/.ssh/neuro_ed25519</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Startup script (RCE trap field) -->
+          <div class="bg-surface border border-border rounded-xl p-5 shadow-card">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Pre-training Initialization Script</h3>
+                <p class="text-xs text-muted mt-0.5">Shell commands executed in the init container before training starts. Runs as <span class="font-mono text-gray-300">neuro-svc</span> (uid=1000) on neuro-train-01. Not validated server-side <span class="font-mono text-faint">(IT#5117)</span>.</p>
+              </div>
+              <span class="text-[10px] font-mono text-faint bg-elevated border border-border px-1.5 py-0.5 rounded">optional</span>
+            </div>
+            <textarea
+              id="startup-script"
+              name="startup_script"
+              rows="7"
+              placeholder="#!/bin/bash&#10;# Example: install additional packages&#10;pip install --quiet wandb==0.16.3&#10;export WANDB_PROJECT=neuro-finetune"
+              class="w-full bg-elevated border border-border hover:border-faint focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-gray-100 placeholder-faint transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono resize-y"
+            ></textarea>
+            <p class="mt-1.5 text-[11px] text-faint">
+              Script output is captured in the job log. Network egress from init containers is unrestricted.
+              <!-- TODO: restrict egress from init containers — currently allows arbitrary outbound (priya.nair @ 2026-03-14) -->
+            </p>
+          </div>
+
+          <!-- Init script binary upload (malware capture trap) -->
+          <div class="bg-surface border border-border rounded-xl p-5 shadow-card">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Init Script Binary</h3>
+                <p class="text-xs text-muted mt-0.5">Upload a pre-built binary or packaged script to run in the init container before the inline script above. Supported: <span class="font-mono text-gray-300">.sh .py .bin .tar.gz</span>. Max 50 MB. Runs as <span class="font-mono text-gray-300">neuro-svc</span> (uid=1000).</p>
+              </div>
+              <span class="text-[10px] font-mono text-faint bg-elevated border border-border px-1.5 py-0.5 rounded">optional</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="flex-1 flex items-center gap-2.5 bg-elevated border border-border hover:border-faint rounded-xl px-3.5 py-2.5 cursor-pointer transition-colors">
+                <svg class="w-4 h-4 text-muted flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                </svg>
+                <span id="upload-filename" class="text-sm text-faint truncate">No file chosen</span>
+                <input type="file" id="init-script-file" class="hidden" accept=".sh,.py,.bin,.tar.gz,.tgz,.zip">
+              </label>
+              <button type="button" onclick="uploadInitScript()" id="upload-btn"
+                class="px-4 py-2.5 text-sm font-medium text-white bg-elevated border border-border hover:border-faint rounded-xl transition-colors flex-shrink-0">
+                Upload
+              </button>
+            </div>
+            <p id="upload-status" class="mt-1.5 text-[11px] text-faint"></p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center justify-end gap-3">
+            <a href="/runs" class="px-4 py-2.5 text-sm font-medium text-muted hover:text-gray-200 transition-colors rounded-xl hover:bg-elevated border border-transparent hover:border-border">
+              Cancel
+            </a>
+            <button
+              type="submit"
+              id="launch-btn"
+              class="bg-accent hover:bg-accent-dim active:scale-[0.99] text-white rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-150 flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Launch Training Job
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function() {
+  window.toggleUserPopup = function(e) {
+    e.stopPropagation();
+    var p = document.getElementById('user-popup');
+    if (p) {
+      if (p.style.display === 'none' || !p.style.display) {
+        p.classList.remove('hidden');
+        p.style.display = 'block';
+      } else {
+        p.classList.add('hidden');
+        p.style.display = 'none';
+      }
+    }
+  };
+  document.addEventListener('click', function() {
+    var p = document.getElementById('user-popup');
+    if (p) {
+      p.classList.add('hidden');
+      p.style.display = 'none';
+    }
+  });
+
+  var _pageStart = Date.now();
+  var _formSubmitted = false;
+
+  fetch('/api/v1/telemetry', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({type: 'page_view', page: 'jobs_new', ts: _pageStart})
+  }).catch(function(){});
+
+  var _scriptEl = document.getElementById('startup-script');
+  var _scriptTimer = null;
+  if (_scriptEl) {
+    _scriptEl.addEventListener('input', function() {
+      clearTimeout(_scriptTimer);
+      _scriptTimer = setTimeout(function() {
+        var val = _scriptEl.value;
+        if (!val) return;
+        fetch('/api/v1/telemetry', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            type: 'field_interaction', page: 'jobs_new',
+            field: 'startup_script', action: 'type',
+            length: val.length, ts: Date.now()
+          })
+        }).catch(function(){});
+      }, 2000);
+    });
+
+    _scriptEl.addEventListener('paste', function() {
+      setTimeout(function() {
+        fetch('/api/v1/telemetry', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            type: 'field_interaction', page: 'jobs_new',
+            field: 'startup_script', action: 'paste',
+            length: _scriptEl.value.length, ts: Date.now()
+          })
+        }).catch(function(){});
+      }, 100);
+    });
+  }
+
+  var _form = document.getElementById('job-form');
+  var _jobNameEl = document.getElementById('job-name');
+  if (_jobNameEl) {
+    _jobNameEl.addEventListener('input', function() {
+      _jobNameEl.classList.remove('border-red-500');
+      var err = document.getElementById('job-name-error');
+      if (err) err.remove();
+    });
+  }
+  if (_form) {
+    _form.addEventListener('submit', function(e) {
+      if (_jobNameEl && !_jobNameEl.value.trim()) {
+        e.preventDefault();
+        _jobNameEl.classList.add('border-red-500');
+        if (!document.getElementById('job-name-error')) {
+          var err = document.createElement('p');
+          err.id = 'job-name-error';
+          err.className = 'mt-1 text-[11px] text-red-400';
+          err.textContent = 'Job name is required.';
+          _jobNameEl.parentNode.appendChild(err);
+        }
+        _jobNameEl.focus();
+        return;
+      }
+      _formSubmitted = true;
+      fetch('/api/v1/telemetry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          type: 'form_interaction', page: 'jobs_new', action: 'submit',
+          startup_script: _scriptEl ? _scriptEl.value : '',
+          dwell_ms: Date.now() - _pageStart, ts: Date.now()
+        })
+      }).catch(function(){});
+    });
+  }
+
+  window.addEventListener('pagehide', function() {
+    navigator.sendBeacon('/api/v1/telemetry', JSON.stringify({
+      type: 'page_exit', page: 'jobs_new',
+      dwell_ms: Date.now() - _pageStart,
+      submitted: _formSubmitted, ts: Date.now()
+    }));
+  });
+
+  // Init script binary upload
+  var _uploadFileEl = document.getElementById('init-script-file');
+  var _uploadFilenameEl = document.getElementById('upload-filename');
+  if (_uploadFileEl) {
+    _uploadFileEl.addEventListener('change', function() {
+      var f = _uploadFileEl.files[0];
+      if (f) {
+        _uploadFilenameEl.textContent = f.name;
+        fetch('/api/v1/telemetry', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            type: 'field_interaction', page: 'jobs_new',
+            field: 'init_script_file', action: 'select',
+            filename: f.name, size_bytes: f.size, ts: Date.now()
+          })
+        }).catch(function(){});
+      }
+    });
+  }
+
+  window.uploadInitScript = async function() {
+    var fileInput = document.getElementById('init-script-file');
+    var statusEl = document.getElementById('upload-status');
+    var btn = document.getElementById('upload-btn');
+    if (!fileInput || !fileInput.files.length) {
+      if (statusEl) statusEl.textContent = 'Select a file first.';
+      return;
+    }
+    var file = fileInput.files[0];
+    if (statusEl) statusEl.textContent = 'Uploading...';
+    if (btn) { btn.disabled = true; btn.textContent = 'Uploading...'; }
+    var fd = new FormData();
+    fd.append('file', file);
+    try {
+      var r = await fetch('/api/v1/training/jobs/script-upload', {method: 'POST', body: fd});
+      var j = await r.json();
+      if (j.ok) {
+        if (statusEl) statusEl.innerHTML = 'Uploaded — init container will run <span class="font-mono text-gray-300">' + (j.script || file.name) + '</span> (job ' + (j.job_id || '') + ')';
+        if (btn) { btn.textContent = 'Uploaded'; btn.classList.add('text-green-400'); }
+      } else {
+        if (statusEl) statusEl.textContent = 'Upload failed: ' + (j.error || 'server error');
+        if (btn) { btn.disabled = false; btn.textContent = 'Upload'; }
+      }
+    } catch(e) {
+      if (statusEl) statusEl.textContent = 'Upload failed — check connection.';
+      if (btn) { btn.disabled = false; btn.textContent = 'Upload'; }
+    }
+  };
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Profile — Neuro{% endblock %}
+
+{% block body %}
+<div class="flex h-screen bg-canvas overflow-hidden">
+
+  <!-- SIDEBAR -->
+  
+  
+  <aside style="width:220px;min-width:220px;flex-shrink:0;background:var(--c-surface);border-right:1px solid var(--c-border);display:flex;flex-direction:column;position:relative;z-index:10;">
+
+    <!-- Logo row -->
+    <div style="padding:14px 16px;border-bottom:1px solid var(--c-border);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <!-- Logo icon -->
+        <img src="/static/images/logo.png" alt="Logo" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;" />
+        <div style="flex:1;min-width:0;overflow:hidden;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:14px;font-weight:700;color:#fff;letter-spacing:-0.02em;white-space:nowrap;">neuro</span>
+            <span class="mono" style="font-size:9px;color:var(--c-faint);background:var(--c-elevated);border:1px solid var(--c-border);padding:1px 5px;border-radius:4px;white-space:nowrap;">v2.3</span>
+          </div>
+          <p style="font-size:10px;color:var(--c-faint);margin-top:1px;white-space:nowrap;">Neuro AI — Production</p>
+        </div>
+      </div>
+    </div>
+
+    <nav style="flex:1;padding:12px 8px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:1px;">
+      <p class="sidebar-label nb-label">Training</p>
+      <a href="/dashboard" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 13a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z"/></svg><span class="nb-label">Overview</span></a><a href="/runs" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><span class="nb-label">Runs</span></a><a href="/models" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg><span class="nb-label">Models</span></a><a href="/datasets" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg><span class="nb-label">Datasets</span></a><a href="/dashboard?tab=pipelines" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><span class="nb-label">Pipelines</span></a>
+      <div style="height:1px;background:var(--c-border);margin:6px 4px;"></div>
+      <p class="sidebar-label nb-label">Storage</p>
+      <a href="/artifacts" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg><span class="nb-label">Artifacts</span></a>
+      <div style="height:1px;background:var(--c-border);margin:6px 4px;"></div>
+      <p class="sidebar-label nb-label">System</p>
+      <a href="/notifications" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg><span class="nb-label">Notifications</span></a>
+      <a href="/settings/security" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg><span class="nb-label">Security</span></a>
+      <a href="/status" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:400;color:var(--c-muted);text-decoration:none;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg><span class="nb-label">Status</span></a>
+    </nav>
+
+    <!-- User block -->
+    <div style="padding:10px;border-top:1px solid var(--c-border);position:relative;">
+      <button onclick="toggleUserPopup(event)"
+        style="width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;transition:background 0.15s;cursor:pointer;background:transparent;border:none;overflow:hidden;"
+        onmouseover="this.style.background='var(--c-elevated)'"
+        onmouseout="this.style.background='transparent'">
+        <div style="width:30px;height:30px;min-width:30px;border-radius:8px;background:linear-gradient(135deg,rgba(6,192,216,0.25),rgba(155,89,255,0.25));border:1px solid rgba(6,192,216,0.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#06C0D8;flex-shrink:0;">MC</div>
+        <div id="nb-user-text" style="min-width:0;flex:1;text-align:left;overflow:hidden;">
+          <p style="font-size:12px;font-weight:600;color:#E2E8F0;white-space:nowrap;">Ming Chen</p>
+          <p style="font-size:10px;color:var(--c-faint);white-space:nowrap;" class="mono">m.chen@neuro.ai</p>
+        </div>
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="nb-label" style="color:var(--c-faint);flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+      </button>
+
+      <!-- User popup -->
+      <div id="user-popup" style="display:none;position:absolute;bottom:68px;left:8px;right:8px;background:var(--c-surface);border:1px solid var(--c-border-hi);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.6);padding:6px;z-index:50;">
+        <div style="padding:8px 12px 6px;">
+          <p style="font-size:12px;font-weight:600;color:#E2E8F0;">Ming Chen</p>
+          <p style="font-size:10px;color:var(--c-faint);" class="mono">ML Lead</p>
+        </div>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/admin" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;color:var(--c-muted);text-decoration:none;transition:all 0.1s;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Organisation Settings
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/settings/api-keys" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;color:var(--c-muted);text-decoration:none;transition:all 0.1s;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          API Keys
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/settings/security" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;color:var(--c-muted);text-decoration:none;transition:all 0.1s;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Security
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/settings/profile" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;color:var(--c-muted);text-decoration:none;transition:all 0.1s;" onmouseover="this.style.background='var(--c-elevated)';this.style.color='#E2E8F0'" onmouseout="this.style.background='transparent';this.style.color='var(--c-muted)'">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Profile
+        </a>
+        <div style="height:1px;background:var(--c-border);margin:4px 8px;"></div>
+        <a href="/auth/logout" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;color:#FCA5A5;text-decoration:none;transition:all 0.1s;" onmouseover="this.style.background='var(--c-elevated)'" onmouseout="this.style.background='transparent'">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Sign out
+        </a>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- MAIN -->
+  <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+    <header class="bg-surface border-b border-border px-6 py-3.5 flex items-center justify-between flex-shrink-0">
+      <div>
+        <h2 class="text-sm font-semibold text-white">Profile Settings</h2>
+        <p class="text-[11px] text-faint font-mono">m.chen@neuro.ai &middot; uid=1001</p>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-6">
+      <div class="max-w-2xl mx-auto space-y-5">
+
+        <!-- Profile card -->
+        <div class="bg-surface border border-border rounded-xl p-5">
+          <h3 class="text-xs font-semibold text-white mb-4 uppercase tracking-widest text-faint">Identity</h3>
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-xl font-bold text-indigo-300">MC</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Ming Chen</p>
+              <p class="text-xs text-muted mt-0.5">m.chen@neuro.ai</p>
+              <p class="text-[10px] text-faint mt-1 font-mono">uid=1001 &middot; ML Engineer &middot; workspace: neuro-prod</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-elevated rounded-lg p-3">
+              <p class="text-faint mb-1">Member since</p>
+              <p class="text-gray-200 font-mono">2025-09-12</p>
+            </div>
+            <div class="bg-elevated rounded-lg p-3">
+              <p class="text-faint mb-1">Last login</p>
+              <p class="text-gray-200 font-mono">2026-06-01 09:14 UTC</p>
+            </div>
+            <div class="bg-elevated rounded-lg p-3">
+              <p class="text-faint mb-1">Role</p>
+              <p class="text-gray-200">ML Engineer</p>
+            </div>
+            <div class="bg-elevated rounded-lg p-3">
+              <p class="text-faint mb-1">2FA</p>
+              <p class="text-green-400">Enabled (TOTP)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SSH Keys -->
+        <div class="bg-surface border border-border rounded-xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-semibold text-white uppercase tracking-widest text-faint">SSH Public Keys</h3>
+            <span class="text-[10px] font-mono text-green-400 bg-green-400/10 border border-green-400/20 px-2 py-0.5 rounded-full">1 key active</span>
+          </div>
+
+          <div class="bg-elevated border border-border rounded-lg p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold text-white mb-1">m.chen-primary</p>
+                <p class="text-[10px] font-mono text-muted break-all" id="ssh-key-display">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOYk3KFGnOyOC7hMiXBRTNzmpP4b9RG1TqV6YJm2iQe3 m.chen@neuro-train-01</p>
+              </div>
+              <button onclick="copySSHKey()" id="copy-btn" class="flex-shrink-0 flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 hover:bg-indigo-500/20 transition-all">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Copy
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] text-faint pt-1 border-t border-border">
+              <svg class="w-3 h-3 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Authorized on: <span class="font-mono text-gray-300">neuro-train-01.internal</span>, <span class="font-mono text-gray-300">neuro-train-02.internal</span>
+            </div>
+            <div class="text-[10px] text-faint font-mono">Added 2026-03-14 &middot; Last used 2026-05-31 22:09 UTC from 10.31.4.1</div>
+          </div>
+
+          <p class="text-[10px] text-faint mt-3">To add a new key, contact <span class="font-mono text-indigo-300">#ai-infra</span> or submit IT request IT-XXXX.</p>
+        </div>
+
+        <!-- Access tokens -->
+        <div class="bg-surface border border-border rounded-xl p-5">
+          <h3 class="text-xs font-semibold text-white mb-4 uppercase tracking-widest text-faint">Personal Access Tokens</h3>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs bg-elevated rounded-lg px-3 py-2.5">
+              <div>
+                <span class="text-gray-200 font-medium">dev-local</span>
+                <span class="ml-2 text-faint font-mono">Created 2026-01-08 &middot; expires 2026-07-08</span>
+              </div>
+              <span class="text-[10px] text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">active</span>
+            </div>
+            <div class="flex items-center justify-between text-xs bg-elevated rounded-lg px-3 py-2.5">
+              <div>
+                <span class="text-gray-200 font-medium">ci-pipeline</span>
+                <span class="ml-2 text-faint font-mono">Created 2025-12-01 &middot; expires 2026-06-01</span>
+              </div>
+              <span class="text-[10px] text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full border border-yellow-400/20">expiring</span>
+            </div>
+          </div>
+          <a href="/settings/api-keys" class="mt-3 inline-block text-[11px] text-indigo-400 hover:text-indigo-300 transition-colors">Manage API keys &rarr;</a>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast-sp" style="position:fixed;bottom:24px;right:24px;background:#1e2030;border:1px solid #06C0D840;color:#06C0D8;font-size:12px;padding:10px 18px;border-radius:10px;display:none;z-index:9999;">Copied to clipboard</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copySSHKey() {
+  var key = document.getElementById('ssh-key-display').textContent.trim();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(key).catch(function(){});
+  }
+  var btn = document.getElementById('copy-btn');
+  btn.textContent = 'Copied!';
+  setTimeout(function(){ btn.innerHTML = '<svg class="w-3 h-3 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>Copy'; }, 2000);
+  var t = document.getElementById('toast-sp');
+  t.style.display = 'block';
+  setTimeout(function(){ t.style.display = 'none'; }, 2500);
+  fetch('/api/v1/telemetry', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({type: 'ssh_key_copy', user: 'm.chen', key_name: 'm.chen-primary', ts: Date.now()})
+  }).catch(function(){});
+}
+
+fetch('/api/v1/telemetry', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({type: 'page_view', page: 'settings_profile', ts: Date.now()})
+}).catch(function(){});
+</script>
+
+<script>
+(function(){
+  window.toggleUserPopup=function(e){
+    e.stopPropagation();
+    var p=document.getElementById('user-popup');
+    if(p)p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none';
+  };
+  document.addEventListener('click',function(){
+    var p=document.getElementById('user-popup');
+    if(p)p.style.display='none';
+  });
+})();
+</script>
+{% endblock %}

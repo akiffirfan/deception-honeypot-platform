@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}API Reference — Neuro v2.3.1{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-canvas">
+
+  <!-- ================================================================
+       TOP NAV BAR
+  ================================================================ -->
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-border backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/dashboard" class="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
+          <img src="/static/images/logo.png" alt="Neuro" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;" />
+          <span class="font-semibold text-white text-sm tracking-tight">neuro</span>
+        </a>
+        <div class="h-4 w-px bg-border"></div>
+        <div>
+          <span class="text-sm font-medium text-gray-200">API Reference</span>
+          <span class="ml-2 text-[10px] font-mono text-faint bg-elevated border border-border px-1.5 py-0.5 rounded">v2.3.1</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-muted">Base URL:</span>
+        <code class="text-xs font-mono text-indigo-300 bg-elevated border border-border px-2 py-1 rounded-lg">https://neuro.cyveera.com</code>
+        <a href="/dashboard" class="text-xs text-muted hover:text-gray-200 transition-colors flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Dashboard
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================================================================
+       CONTENT
+  ================================================================ -->
+  <div class="max-w-5xl mx-auto px-6 py-8">
+
+    <!-- Internal warning banner -->
+    <div class="flex items-start gap-3 p-4 bg-warn/8 border border-warn/25 rounded-xl text-sm text-yellow-200 mb-8">
+      <svg class="w-4 h-4 mt-0.5 flex-shrink-0 text-warn" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+      </svg>
+      <div>
+        <p class="font-semibold text-yellow-100">Internal API — Not for public access</p>
+        <p class="text-xs text-yellow-300/80 mt-0.5">If you've reached this page in error, contact <code class="font-mono text-yellow-200">#ai-infra</code> on Slack immediately.</p>
+      </div>
+    </div>
+
+    <!-- Auth section -->
+    <div class="mb-6">
+      <h2 class="text-base font-semibold text-white mb-3 flex items-center gap-2">
+        <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+        </svg>
+        Authentication
+      </h2>
+      <div class="bg-surface border border-border rounded-xl p-5">
+        <div class="space-y-2.5 text-sm text-muted">
+          <p>All protected endpoints require a Bearer token:</p>
+          <code class="block bg-elevated border border-border rounded-lg px-4 py-2.5 font-mono text-xs text-gray-300 overflow-x-auto">Authorization: Bearer &lt;token&gt;</code>
+          <p class="text-xs">Obtain a token via <code class="font-mono text-indigo-300 bg-elevated px-1.5 py-0.5 rounded">POST /api/v1/auth</code> or via Google Workspace SSO (<code class="font-mono text-indigo-300 bg-elevated px-1.5 py-0.5 rounded">GET /auth/sso</code>). Tokens expire after 8 hours.</p>
+          <div class="flex items-start gap-2 mt-2 p-3 bg-danger/8 border border-danger/20 rounded-lg text-xs text-red-300">
+            <svg class="w-3.5 h-3.5 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span><strong class="text-red-200">Note:</strong> Several internal endpoints are currently missing auth middleware — tracked in <code class="font-mono">IT#5117</code>. Fix scheduled for next sprint.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Endpoints -->
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-base font-semibold text-white flex items-center gap-2">
+        <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        Endpoints
+      </h2>
+      <span class="text-xs text-muted font-mono">52 routes registered</span>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="flex flex-wrap gap-2 mb-5" id="filter-tabs">
+      <button onclick="filterTag('all')" data-tag="all" class="tag-btn active text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-accent-muted border-indigo-500/30 text-indigo-300">All</button>
+      <button onclick="filterTag('auth')" data-tag="auth" class="tag-btn text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-elevated border-border text-muted hover:text-gray-200 hover:bg-overlay">auth</button>
+      <button onclick="filterTag('training')" data-tag="training" class="tag-btn text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-elevated border-border text-muted hover:text-gray-200 hover:bg-overlay">training</button>
+      <button onclick="filterTag('models')" data-tag="models" class="tag-btn text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-elevated border-border text-muted hover:text-gray-200 hover:bg-overlay">models</button>
+      <button onclick="filterTag('data')" data-tag="data" class="tag-btn text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-elevated border-border text-muted hover:text-gray-200 hover:bg-overlay">data</button>
+      <button onclick="filterTag('inference')" data-tag="inference" class="tag-btn text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-elevated border-border text-muted hover:text-gray-200 hover:bg-overlay">inference</button>
+      <button onclick="filterTag('internal')" data-tag="internal" class="tag-btn text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-elevated border-border text-muted hover:text-danger hover:bg-danger/10">internal</button>
+      <button onclick="filterTag('ops')" data-tag="ops" class="tag-btn text-xs px-3 py-1.5 rounded-lg border font-medium transition-all bg-elevated border-border text-muted hover:text-gray-200 hover:bg-overlay">ops</button>
+    </div>
+
+    {% set endpoints = [
+      {"method": "GET",    "path": "/api/v1/health",              "desc": "Health check — returns GPU utilization, active job count, and service status",   "tag": "public",   "since": "v1.0"},
+      {"method": "POST",   "path": "/api/v1/auth",                "desc": "Authenticate with email/password — returns signed JWT Bearer token (8h TTL)",    "tag": "auth",     "since": "v1.0"},
+      {"method": "GET",    "path": "/api/v1/auth",                "desc": "Verify current token validity and return principal claims",                       "tag": "auth",     "since": "v1.4"},
+      {"method": "GET",    "path": "/api/v1/models",              "desc": "List all registered models with metadata (name, version, status, S3 path)",       "tag": "models",   "since": "v1.0"},
+      {"method": "GET",    "path": "/api/v1/models/{id}/metrics", "desc": "Retrieve loss curves and evaluation metrics for a specific model version",        "tag": "models",   "since": "v1.2"},
+      {"method": "POST",   "path": "/api/v1/models/{id}/deploy",  "desc": "Deploy a model checkpoint to the inference cluster",                              "tag": "models",   "since": "v2.0"},
+      {"method": "GET",    "path": "/api/v1/training/jobs",       "desc": "List all training jobs with status, epoch progress, and loss values",             "tag": "training", "since": "v1.0"},
+      {"method": "POST",   "path": "/api/v1/training/start",      "desc": "Submit a new training job — returns job ID and estimated queue time",             "tag": "training", "since": "v1.0"},
+      {"method": "DELETE", "path": "/api/v1/training/jobs/{id}",  "desc": "Cancel a running or queued training job",                                         "tag": "training", "since": "v1.1"},
+      {"method": "POST",   "path": "/api/v1/inference",           "desc": "Submit an inference request to a deployed model endpoint",                        "tag": "inference","since": "v2.0"},
+      {"method": "GET",    "path": "/api/v1/data/datasets",       "desc": "List available training datasets with size, version, and storage location",       "tag": "data",     "since": "v1.0"},
+      {"method": "GET",    "path": "/api/v1/data/download/{id}",  "desc": "Get a presigned S3 URL (15-min TTL) for dataset download",                       "tag": "data",     "since": "v1.3"},
+      {"method": "GET",    "path": "/api/v1/telemetry",           "desc": "Client metrics ingestion endpoint — internal use only",                           "tag": "telemetry","since": "v2.1"},
+      {"method": "POST",   "path": "/api/v1/telemetry",           "desc": "Submit session analytics payload (usage metrics, timing data)",                "tag": "telemetry","since": "v2.1"},
+      {"method": "GET",    "path": "/api/v1/internal/debug",      "desc": "Service internals dump — INTERNAL ONLY — do not expose externally",              "tag": "internal", "since": "v1.5"},
+      {"method": "GET",    "path": "/api/v1/internal/config",     "desc": "Full config dump incl. credentials — INTERNAL ONLY — IT#4821",                  "tag": "internal", "since": "v1.5"},
+      {"method": "GET",    "path": "/admin/users",                "desc": "User management list — requires admin role",                                       "tag": "admin",    "since": "v1.0"},
+      {"method": "GET",    "path": "/metrics",                    "desc": "Prometheus metrics endpoint — scraped every 15s by Grafana",                      "tag": "ops",      "since": "v1.0"},
+      {"method": "GET",    "path": "/.env",                       "desc": "Environment config file — should not be exposed (IT#4821 — firewall rule pending)","tag": "debug",   "since": "—"},
+    ] %}
+
+    {% set method_styles = {
+      "GET":    "text-blue-300 bg-blue-900/30 border-blue-700/40",
+      "POST":   "text-green-300 bg-green-900/30 border-green-700/40",
+      "DELETE": "text-red-300 bg-red-900/30 border-red-700/40",
+      "PUT":    "text-amber-300 bg-amber-900/30 border-amber-700/40",
+    } %}
+
+    {% set tag_styles = {
+      "internal": "text-danger border-danger/30 bg-danger/8",
+      "admin":    "text-orange-400 border-orange-500/30 bg-orange-900/10",
+      "debug":    "text-warn border-warn/30 bg-warn/8",
+      "public":   "text-success border-success/30 bg-success/8",
+      "telemetry":"text-violet-400 border-violet-500/30 bg-violet-900/10",
+    } %}
+
+    <div class="space-y-1.5" id="endpoints-list">
+      {% for ep in endpoints %}
+      <div class="endpoint-row bg-surface border border-border rounded-xl overflow-hidden hover:border-faint transition-colors" data-tag="{{ ep.tag }}">
+        <div
+          class="flex items-center gap-3 px-4 py-3 cursor-pointer group"
+          onclick="toggleEndpoint(this)">
+          <!-- Method badge -->
+          <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg border flex-shrink-0 {{ method_styles.get(ep.method, 'text-gray-300 bg-elevated border-border') }}" style="min-width:52px; text-align:center;">
+            {{ ep.method }}
+          </span>
+          <!-- Path -->
+          <span class="font-mono text-sm text-gray-100 flex-1 truncate">{{ ep.path }}</span>
+          <!-- Tag -->
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border flex-shrink-0 {{ tag_styles.get(ep.tag, 'text-muted border-border bg-elevated') }}">
+            {{ ep.tag }}
+          </span>
+          <!-- Chevron -->
+          <svg class="w-3.5 h-3.5 text-faint group-hover:text-muted transition-all flex-shrink-0 chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+        <!-- Expandable detail panel -->
+        <div class="hidden border-t border-border bg-elevated/50 px-4 py-3.5 space-y-3 detail-panel">
+          <p class="text-sm text-muted">{{ ep.desc }}</p>
+          <div class="flex items-center gap-4 text-[11px]">
+            <span class="text-faint">Available since: <span class="font-mono text-gray-400">{{ ep.since }}</span></span>
+            <span class="text-faint">Tag: <span class="text-gray-400">{{ ep.tag }}</span></span>
+          </div>
+          {% if ep.tag in ['internal', 'debug'] %}
+          <div class="flex items-start gap-2 p-2.5 bg-danger/8 border border-danger/20 rounded-lg text-xs text-red-300">
+            <svg class="w-3.5 h-3.5 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            This endpoint is for internal use only and should not be accessible externally. If reachable, contact #ai-infra immediately.
+          </div>
+          {% endif %}
+          <p class="text-[11px] text-faint/50 italic">Click to collapse</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Footer meta -->
+    <div class="mt-8 p-4 bg-surface border border-border rounded-xl">
+      <div class="flex items-center justify-between">
+        <div class="text-xs text-muted space-y-1">
+          <p>Neuro API v2.3.1 &middot; <span class="font-mono">FastAPI 0.104.1</span> &middot; <span class="font-mono">Python 3.12</span></p>
+          <p class="font-mono text-faint">Server: uvicorn/0.24.0 &middot; X-Debug-Mode: enabled &middot; Generated: 2026-04-28</p>
+        </div>
+        <div class="text-[10px] font-mono text-faint/50 text-right">
+          <p>openapi: 3.0.3</p>
+          <p>52 routes registered</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleEndpoint(header) {
+    const panel = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    const isOpen = !panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', isOpen);
+    chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+    if (!isOpen) {
+      const methodEl = header.querySelector('[data-method]');
+      const pathEl = header.querySelector('[data-path]');
+      fetch('/api/v1/telemetry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          type: 'endpoint_expanded', page: 'api_docs',
+          method: methodEl ? methodEl.dataset.method : '',
+          path: pathEl ? pathEl.dataset.path : header.innerText.trim().split(' ').slice(1).join(' '),
+          ts: Date.now()
+        })
+      }).catch(function(){});
+    }
+  }
+
+  function filterTag(tag) {
+    fetch('/api/v1/telemetry', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({type: 'docs_filter', page: 'api_docs', tag: tag, ts: Date.now()})
+    }).catch(function(){});
+
+    document.querySelectorAll('.tag-btn').forEach(btn => {
+      const isActive = btn.dataset.tag === tag;
+      btn.classList.toggle('active', isActive);
+      btn.classList.toggle('bg-accent-muted', isActive);
+      btn.classList.toggle('border-indigo-500/30', isActive);
+      btn.classList.toggle('text-indigo-300', isActive);
+      btn.classList.toggle('bg-elevated', !isActive);
+      btn.classList.toggle('border-border', !isActive);
+      btn.classList.toggle('text-muted', !isActive);
+    });
+
+    document.querySelectorAll('.endpoint-row').forEach(row => {
+      const match = tag === 'all' || row.dataset.tag === tag;
+      row.style.display = match ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

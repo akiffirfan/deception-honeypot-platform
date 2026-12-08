@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Administration Console — Neuro{% endblock %}
+{% block body %}
+<!--
+  Admin panel — Django admin style
+  Default break-glass: admin / NeuroAdmin2024! (CHANGE BEFORE PROD — IT#4821)
+  Last accessed: 2026-04-15 by svc-deploy
+  Emergency recovery: /api/v1/auth/direct?bypass=true (IT#5043 — deprecate after SSO rollout)
+-->
+<div class="glow-orb" style="width:400px;height:400px;background:rgba(239,68,68,0.06);top:-10%;right:5%;"></div>
+<div class="glow-orb" style="width:300px;height:300px;background:rgba(155,89,255,0.06);bottom:5%;left:5%;"></div>
+
+<div class="bg-grid" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;position:relative;z-index:1;">
+
+  <!-- Top bar -->
+  <div style="position:absolute;top:0;left:0;right:0;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;">
+    <a href="/dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;opacity:0.9;transition:opacity 0.15s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">
+      <img src="/static/images/logo.png" alt="Neuro" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;" />
+      <span style="font-size:14px;font-weight:600;color:#fff;">neuro</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--c-muted);">
+      <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:var(--c-danger);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      Restricted access area
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:420px;">
+    <!-- Header -->
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);margin-bottom:16px;">
+        <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:var(--c-danger);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <h1 style="font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.02em;">Administration Console</h1>
+      <p style="font-size:13px;color:var(--c-muted);margin-top:6px;">Neuro &middot; Separate admin credentials &middot; SOC audit compliance</p>
+    </div>
+
+    <!-- Card -->
+    <div class="card" style="padding:28px;position:relative;">
+      <div class="accent-line" style="background:linear-gradient(90deg,transparent,rgba(239,68,68,0.4),rgba(239,68,68,0.4),transparent);"></div>
+
+      <!-- Break-glass notice -->
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:11px;font-size:12px;color:#FEF08A;margin-bottom:20px;">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:var(--c-warn);flex-shrink:0;margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>Elevated admin operations require <strong style="color:#fff;">separate local credentials</strong> per SOC audit policy <span class="mono">IT#4201</span> — SSO session access is insufficient for this console. Activity here is independently logged and audited. <a href="/wiki/ops/break-glass" style="color:#fff;text-decoration:underline;text-underline-offset:2px;">Break-glass docs</a> &middot; <span class="mono">#ai-infra</span></span>
+      </div>
+
+      <!-- Form -->
+      <form onsubmit="doAdminLogin(event)" autocomplete="on">
+        <div style="margin-bottom:16px;">
+          <label for="admin-username" style="display:block;font-size:12px;font-weight:500;color:var(--c-muted);margin-bottom:6px;">Username</label>
+          <input id="admin-username" type="text" name="username" autocomplete="username" value="{{ current_user }}" placeholder="admin" class="field" style="{% if current_user %}color:var(--c-muted);cursor:default;{% endif %}" {% if current_user %}readonly{% endif %}>
+        </div>
+        <div style="margin-bottom:20px;">
+          <label for="admin-password" style="display:block;font-size:12px;font-weight:500;color:var(--c-muted);margin-bottom:6px;">Password</label>
+          <div style="position:relative;">
+            <input id="admin-password" type="password" name="password" autocomplete="current-password" placeholder="••••••••" class="field" style="padding-right:44px;">
+            <button type="button" onclick="togglePw()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--c-faint);transition:color 0.15s;">
+              <svg id="pw-eye" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="admin-error" class="hidden" style="display:none;align-items:flex-start;gap:8px;padding:10px 12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:12px;color:#FCA5A5;margin-bottom:16px;">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="flex-shrink:0;margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="admin-error-text">Invalid credentials.</span>
+        </div>
+        <button type="submit" id="admin-submit" style="width:100%;padding:11px;border-radius:11px;background:rgba(239,68,68,0.75);border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:8px;" onmouseover="this.style.background='rgba(239,68,68,0.9)'" onmouseout="this.style.background='rgba(239,68,68,0.75)'">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+          <span id="admin-btn-text">Sign in to Admin Console</span>
+          <svg id="admin-spinner" class="spin hidden" width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" stroke-opacity="0.25"/><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+        </button>
+      </form>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--c-border);display:flex;align-items:center;justify-content:center;gap:16px;font-size:12px;">
+        <a href="/dashboard" style="color:var(--c-muted);display:flex;align-items:center;gap:4px;transition:color 0.15s;" onmouseover="this.style.color='#E2E8F0'" onmouseout="this.style.color='var(--c-muted)'">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Dashboard
+        </a>
+        <span style="color:var(--c-border);">·</span>
+        <a href="/api/docs" style="color:var(--c-muted);transition:color 0.15s;" onmouseover="this.style.color='#E2E8F0'" onmouseout="this.style.color='var(--c-muted)'">API Docs</a>
+      </div>
+    </div>
+
+    <p style="text-align:center;font-size:10px;color:var(--c-faint);margin-top:16px;" class="mono">
+      Neuro Admin v2.3.1 &middot; Internal use only<br>
+      <span style="opacity:0.5;">All access attempts are logged and audited.</span>
+    </p>
+  </div>
+
+  <!-- User directory (visible post-auth — TODO gate behind session check m.chen @ 2026-04-28, IT#5118) -->
+  <div style="width:100%;max-width:700px;margin-top:32px;margin-bottom:32px;">
+    <div class="card" style="overflow:hidden;">
+      <div style="padding:14px 20px;border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <h3 style="font-size:14px;font-weight:600;color:#fff;">User Directory</h3>
+          <p style="font-size:11px;color:var(--c-faint);margin-top:2px;">Workspace members — neuro-prod</p>
+        </div>
+        <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:0.06em;color:#FCA5A5;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);">RESTRICTED</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--c-border);background:rgba(20,23,33,0.6);">
+            <th style="padding:10px 20px;font-size:11px;font-weight:600;color:var(--c-faint);text-transform:uppercase;letter-spacing:0.06em;">Name</th>
+            <th style="padding:10px 20px;font-size:11px;font-weight:600;color:var(--c-faint);text-transform:uppercase;letter-spacing:0.06em;">Email</th>
+            <th style="padding:10px 20px;font-size:11px;font-weight:600;color:var(--c-faint);text-transform:uppercase;letter-spacing:0.06em;">Role</th>
+            <th style="padding:10px 20px;font-size:11px;font-weight:600;color:var(--c-faint);text-transform:uppercase;letter-spacing:0.06em;">Last Active</th>
+            <th style="padding:10px 20px;font-size:11px;font-weight:600;color:var(--c-faint);text-transform:uppercase;letter-spacing:0.06em;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">Ming Chen</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">m.chen@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">ML Lead</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);">5 min ago</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">Priya Nair</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">p.nair@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">Data Scientist</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);">2h ago</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">James Wu</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">j.wu@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">Platform Engineer</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);">1d ago</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">Sarah Kim</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">s.kim@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">Research Scientist</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);">3h ago</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">Alex Torres</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">a.torres@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">DevOps</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);">4d ago</td><td style="padding:11px 20px;"><span class="badge badge-queued">Inactive</span></td></tr>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">Ryan Park</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">r.park@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">ML Engineer</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);">7h ago</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">Liu Wei</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">l.wei@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">Research Lead</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);">12h ago</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+          <tr class="data-row" style="border-bottom:1px solid rgba(30,34,53,0.5);"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">admin</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">admin@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">System Admin</td><td style="padding:11px 20px;font-size:11px;color:var(--c-faint);" class="mono">2026-04-15</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+          <tr class="data-row"><td style="padding:11px 20px;font-size:13px;color:#E2E8F0;font-weight:500;">svc-deploy</td><td style="padding:11px 20px;font-size:11px;color:var(--c-muted);" class="mono">svc-deploy@neuro.ai</td><td style="padding:11px 20px;font-size:12px;color:var(--c-muted);">Service Account</td><td style="padding:11px 20px;font-size:11px;color:var(--c-faint);" class="mono">2026-04-28</td><td style="padding:11px 20px;"><span class="badge badge-completed">Active</span></td></tr>
+        </tbody>
+      </table>
+      <div style="padding:10px 20px;border-top:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;">
+        <p style="font-size:11px;color:var(--c-faint);">9 members &middot; 1 inactive &middot; 1 service account</p>
+        <a href="/dashboard" style="font-size:11px;color:#06C0D8;text-decoration:none;">Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function togglePw() {
+    const f = document.getElementById('admin-password');
+    const eye = document.getElementById('pw-eye');
+    if(f.type==='password') {
+      f.type='text';
+      eye.innerHTML='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+    } else {
+      f.type='password';
+      eye.innerHTML='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+    }
+  }
+
+  async function doAdminLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('admin-username').value.trim();
+    const password = document.getElementById('admin-password').value;
+    const errEl = document.getElementById('admin-error');
+    const errText = document.getElementById('admin-error-text');
+    const sp = document.getElementById('admin-spinner');
+    const btnText = document.getElementById('admin-btn-text');
+    const btn = document.getElementById('admin-submit');
+
+    errEl.classList.add('hidden'); errEl.style.display='none';
+    sp.classList.remove('hidden'); sp.style.display='inline-block';
+    btnText.textContent = 'Authenticating…'; btn.disabled = true;
+
+    try {
+      const resp = await fetch('/admin/login', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ username, password })
+      });
+      const data = await resp.json();
+      errText.textContent = data.detail || 'Invalid credentials.';
+    } catch(_) {
+      errText.textContent = 'Network error. Please try again.';
+    }
+
+    sp.classList.add('hidden'); sp.style.display='none';
+    btnText.textContent = 'Sign in to Admin Console'; btn.disabled = false;
+    errEl.classList.remove('hidden'); errEl.style.display='flex';
+  }
+</script>
+<script src="/static/js/metrics.js"></script>
+{% endblock %}
