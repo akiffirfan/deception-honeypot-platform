@@ -1,12 +1,16 @@
-# Neuro: a multi-sensor deception honeypot
+# Multi-sensor deception honeypot
 
-A production honeypot that poses as **Neuro by Cyveera**, a fictional B2B ML-observability SaaS. Visitors see a believable product site and customer portal. Every request, login, keystroke and download is logged as threat intelligence. The SSH, FTP, Telnet, Redis, MariaDB and SMB lures behind it tell the same story, so an attacker can follow a planted trail from the website into the "training cluster" while every step is recorded.
+A honeypot that records and correlates attacks on SSH, FTP, Telnet, Redis, MariaDB, SMB and HTTP. Logs from every sensor are normalized into one schema, tagged with GeoIP/ASN, Tor status and a threat score, and stored in TimescaleDB. A separate alerter links activity across sensors and sends Telegram alerts.
+
+The web sensor poses as **Neuro by Cyveera**, a made-up ML SaaS, to give attackers something worth probing. All sensors share the same planted credentials and hostnames, so an attacker who follows the trail from the website into the "training cluster" is recorded at every step.
 
 This is my final year project for my Cybersecurity degree at Universiti Utara Malaysia (UUM).
 
-![Landing page](docs/images/landing.png)
+The honeypot ran from 25 May to 27 Jun 2026 and has since been shut down. This repo contains the full source.
 
-> **Results from the live deployment (25 May – 27 Jun 2026):** 618,099 attack events from 5,655 unique source IPs. SSH (Cowrie) 83.0%, FTP/Telnet/Redis 13.9%, MariaDB 1.8%, HTTP 1.2%.
+> **Results:** 618,099 attack events from 5,655 unique source IPs. SSH (Cowrie) 83.0%, FTP/Telnet/Redis 13.9%, MariaDB 1.8%, HTTP 1.2%.
+
+![Landing page](docs/images/landing.png)
 
 ---
 
@@ -33,18 +37,13 @@ Event counts queried from PostgreSQL on the VPS:
 | **SMB lure** (impacket) | 445 (optional) | Share enumeration, file reads, NTLMv2 hashes in Hashcat 5600 format |
 | **Web app** (FastAPI + React) | 443 | Every HTTP request, browser telemetry, SNARE traps (below) |
 
-### Web deception layer
-- **Believable SaaS.** Marketing site, pricing, status page, docs and a full customer portal (runs, models, datasets, pipelines, team, billing, settings). Built as a React 19 SPA.
-- **Three-role login.** `customer_user`, `customer_admin` and `cyveera_support`. The support role opens a cross-tenant admin view and is only reachable with credentials found through recon.
-- **One deliberate slip.** An exposed `/.git/config` leaks the support credential. A real SaaS makes one or two mistakes, not fifteen, so the rest of the recon surface was trimmed.
-- **SNARE traps** (none of them execute anything):
-  - SSRF: remote dataset import and webhook test log the exact target URL (IMDS, RFC 1918 ranges)
-  - Malware upload: training-script upload saves the file for analysis
-  - Lure file exfil: CSV, JSONL Slack logs, model manifest and an ELF stub, all seeded with canarytokens
-  - SQLi/XSS detection on login and the contact-sales form, including double URL-encoded payloads
-  - Unauthenticated hits on gated endpoints logged as auth-bypass attempts
-- **Browser telemetry.** Canvas hash, WebRTC LAN IP, DevTools-open detection, paste and typing patterns, dwell time. Client code uses neutral analytics names so it does not give the honeypot away.
-- **Canarytokens.** A live AWS key and a DNS token in the lure files fire after exfiltration and expose the attacker's real IP.
+### Pipeline and alerting
+- **log-shipper.** Tails the Cowrie, OpenCanary, MariaDB and SMB logs, normalizes them to one schema and enriches each event with GeoIP/ASN, Tor exit status, a threat score and tags. Writes to TimescaleDB and a Redis stream. If PostgreSQL is down, events spool to disk and replay on reconnect.
+- **sentinel.** A separate Telegram alerter that polls PostgreSQL.
+  - Cooldown per IP and category, with three HTTP tiers (always / 5 min / 30 min)
+  - High-value events skip the cooldown: lure-credential login, malware upload, file exfil, canarytoken fired, NTLMv2 hash, DevTools opened
+  - Correlation: the same password used on two sensors, one IP hitting 3+ sensors within an hour, and sessions that reach execution or exfiltration
+- **HoneyDash export** (optional). Batches events to an external dashboard ([HoneyDash](https://github.com/aisarmika/HoneyDash), a separate repo by a collaborator).
 
 ### Cross-surface kill chain
 Planted credentials and hostnames match across every sensor:
@@ -56,39 +55,51 @@ website recon → /.git/config → support login → cluster node list (IP + SSH
 
 Each session is tagged with a kill-chain stage (recon → initial access → execution → exfiltration). The `attacker_sessions` table tracks event count and sensors hit per IP.
 
-### Pipeline and alerting
-- **log-shipper.** Tails the Cowrie, OpenCanary, MariaDB and SMB logs, normalizes them to one schema and enriches each event with GeoIP/ASN, Tor exit status, a threat score and tags. Writes to TimescaleDB and a Redis stream. If PostgreSQL is down, events spool to disk and replay on reconnect.
-- **sentinel.** A separate Telegram alerter that polls PostgreSQL.
-  - Cooldown per IP and category, with three HTTP tiers (always / 5 min / 30 min)
-  - High-value events skip the cooldown: lure-credential login, malware upload, file exfil, canarytoken fired, NTLMv2 hash, DevTools opened
-  - Correlation: the same password used on two sensors, one IP hitting 3+ sensors within an hour, and sessions that reach execution or exfiltration
-- **HoneyDash export** (optional). Batches events to an external dashboard ([HoneyDash](https://github.com/aisarmika/HoneyDash), a separate repo by a collaborator).
+### Web lure
+The website exists to look like a real product and lead attackers toward the other sensors.
+
+- **Believable SaaS.** Marketing site, pricing, status page, docs and a full customer portal (runs, models, datasets, pipelines, team, billing, settings). Built as a React 19 SPA.
+- **Three-role login.** `customer_user`, `customer_admin` and `cyveera_support`. The support role opens a cross-tenant admin view and is only reachable with credentials found through recon.
+- **One deliberate slip.** An exposed `/.git/config` leaks the support credential. A real SaaS makes one or two mistakes, not fifteen, so the rest of the recon surface was trimmed.
+- **SNARE traps** (none of them execute anything):
+  - SSRF: remote dataset import and webhook test log the exact target URL (IMDS, RFC 1918 ranges)
+  - Malware upload: training-script upload saves the file for analysis
+  - Lure file exfil: CSV, JSONL Slack logs, model manifest and an ELF stub, all seeded with canarytokens
+  - SQLi/XSS detection on login and the contact-sales form, including double URL-encoded payloads
+  - Unauthenticated hits on gated endpoints logged as auth-bypass attempts
+- **Browser telemetry.** Canvas hash, WebRTC LAN IP, DevTools-open detection, paste and typing patterns, dwell time. Client code uses neutral analytics names so it does not give the honeypot away.
+- **Canarytokens.** An AWS key and a DNS token in the lure files fire after exfiltration and expose the attacker's real IP.
 
 ---
 
 ## Architecture
 
 ```
-                     Internet
+                                Internet
+                                   │
+     ┌──────────────┬──────────────┼──────────────┬──────────────┐
+     │ :443         │ :22          │ :21/23/6379  │ :3306        │ :445
+     ▼              ▼              ▼              ▼              ▼
+ host nginx       Cowrie       OpenCanary    MariaDB lure     SMB lure
+   (TLS)            │              │              │              │
+     │              └──────────────┴──────┬───────┴──────────────┘
+     ▼                                    │ log files
+ OpenResty :8081                          ▼
+ (React SPA)                         log-shipper ──► HoneyDash (optional)
+     │                                    │
+     ▼                                    │
+ FastAPI :8080                            │
+ (honeypot-api)                           │
+     │                                    │
+     └──────────────────┬─────────────────┘
+                        ▼
+          PostgreSQL + TimescaleDB, Redis
                         │
-   ┌────────────┬───────┼─────────┬──────────────┬────────────┐
-   │ :443       │ :22   │ :21/23/6379 │ :3306     │ :445       │
-   ▼            ▼       ▼             ▼            ▼
- host nginx   Cowrie  OpenCanary   MariaDB lure  SMB lure      ← honeypot-net (10.10.20.0/24)
- (TLS)          │       │             │            │             nftables DNAT keeps real src IPs
-   ▼            └───────┴──────┬──────┴────────────┘
- OpenResty :8081               │ log volumes
-   │  React SPA (static)       ▼
-   ▼                      log-shipper ──► HoneyDash (optional)
- FastAPI :8080 ───────┐        │
- (honeypot-api)       ▼        ▼
-                 PostgreSQL + TimescaleDB, Redis              ← data-net (internal only)
-                          │
-                          ▼
-                      sentinel ──► Telegram
+                        ▼
+                    sentinel ──► Telegram
 ```
 
-All services run in Docker Compose, one compose file per module, on a single VPS. Sensor ports are DNAT'd straight to container IPs, which preserves the real source IP. The data network has no internet route.
+All services run in Docker Compose, one compose file per module, on a single VPS. The sensors sit on `honeypot-net` (10.10.20.0/24), and their ports are DNAT'd straight to container IPs so the real source IP is kept. PostgreSQL and Redis sit on `data-net`, which has no internet route.
 
 ---
 
@@ -123,7 +134,7 @@ deploy/
   systemd/                     honeypot-dnat.service (nftables DNAT rules)
   DEPLOYMENT.md                Operator guide, module by module
   full-system-test.sh          End-to-end checks
-Slapdash-web/                  React SPA, built to dist/ and served by OpenResty
+Slapdash-web/                  The web lure (the Neuro site): React SPA, built to dist/ and served by OpenResty
 ```
 
 ---
@@ -173,3 +184,9 @@ Hard-won notes:
 ## Disclaimer
 
 For research and education. Cyveera, Neuro, VantaraHealth and every persona here are fictional. Run honeypots only on infrastructure you own, and check local law on capturing traffic.
+
+---
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
