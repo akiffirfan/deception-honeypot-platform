@@ -2,7 +2,7 @@
 
 A production honeypot that poses as **Neuro by Cyveera**, a fictional B2B ML-observability SaaS. Visitors see a believable product site and customer portal. Every request, login, keystroke and download is logged as threat intelligence. The SSH, FTP, Telnet, Redis, MariaDB and SMB lures behind it tell the same story, so an attacker can follow a planted trail from the website into the "training cluster" while every step is recorded.
 
-Built as a Final Year Project. The real work is the **backend capture pipeline**. The web frontend is only the lure.
+This is my final year project for my Cybersecurity degree at Universiti Utara Malaysia (UUM).
 
 ![Landing page](docs/images/landing.png)
 
