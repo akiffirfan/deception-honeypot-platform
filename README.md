@@ -189,4 +189,4 @@ For research and education. Cyveera, Neuro, VantaraHealth and every persona here
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+Public domain (Unlicense). See [`LICENSE`](LICENSE).
